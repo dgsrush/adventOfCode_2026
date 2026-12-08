@@ -69,14 +69,11 @@ void part1()
 		curpos++;
 		curlen++;
 		len += r.length();
-
 	}
 
 	string answer1 = ss.substr(pw_start, pw_len);
 	cout << "PART1 answer = " << answer1 << endl;
 }
-
-void part2() {}
 
 int main()
 {
