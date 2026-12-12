@@ -1,24 +1,13 @@
-#include<algorithm>
-#include<climits>
-#include<cinttypes>
-#include<cmath>
 #include<iostream>
 #include<map>
-#include<queue>
-#include<set>
 #include<string>
 #include<vector>
-#include<regex>
-#include<format>
 #include"ReadFile.h"
 #include"Utils.h"
-#include"PngWrite.h"
 
 using std::cout;
 using std::endl;
 using std::map;
-using std::queue;
-using std::set;
 using std::string;
 using std::vector;
 
@@ -77,10 +66,10 @@ void Grid::replace(Grid &rep)
 class Grids
 {
 public:
+	Grids() {}
 	Grids(char nam) : name(nam) {}
 	void print();
 	void replace();
-	void clearNew();
 
 	char name;
 	Grid recursive;
@@ -93,11 +82,6 @@ void Grids::replace()
 {
 	recursive.replace(newRec);
 	mundane.replace(newMun);
-	clearNew();
-}
-
-void Grids::clearNew()
-{
 	newRec.clear();
 	newMun.clear();
 }
@@ -112,7 +96,7 @@ void Grids::print()
 }
 
 vector<char> all;
-map<char,Grids *> data;
+map<char,Grids> data;
 
 //////////////////////////////////////////////////
 
@@ -128,29 +112,28 @@ void readInput(const string &fileName)
 		{
 			name = ss.substr(6,1)[0];
 			all.push_back(name);
-			Grids *gs = new Grids(name);
-			data[name] = gs;
+			data.try_emplace(name, name);
 			inf.readLine(ss);
 			while(true)
 			{
 				inf.readLine(ss);
 				if(ss.empty()) break;
-				gs->recursive.addRow(ss);
+				data[name].recursive.addRow(ss);
 			}
 			while(true)
 			{
 				inf.readLine(ss);
 				if(ss.empty()) break;
-				gs->mundane.addRow(ss);
+				data[name].mundane.addRow(ss);
 			}
 		}
 	}
 	inf.close();
 }
 
-void expand(Grids *gs)
+void expand(Grids &gs)
 {
-	int wh = gs->recursive.wh;
+	int wh = gs.recursive.wh;
 	for(int r = 0; r < wh; r++)
 	{
 		for(int rr = 0; rr < wh; rr++)
@@ -158,40 +141,30 @@ void expand(Grids *gs)
 			string adm = "", adr = "";
 			for(int c = 0; c < wh; c++)
 			{
-				char ch = gs->recursive.get(r,c);
-				adm += data[ch]->mundane.dd[rr];
-				adr += data[ch]->recursive.dd[rr];
+				char ch = gs.recursive.get(r,c);
+				adm += data[ch].mundane.dd[rr];
+				adr += data[ch].recursive.dd[rr];
 			}
-			gs->newMun.addRow(adm);
-			gs->newRec.addRow(adr);
+			gs.newMun.addRow(adm);
+			gs.newRec.addRow(adr);
 		}
 	}
 }
 
-void cleanup()
-{
-	for(char name : all)
-		delete data[name];
-	data.clear();
-	all.clear();
-}
-
 void part1()
 {
-	data['T']->mundane.print();
+	data['T'].mundane.print();
 
 	for(int i = 0; i < 2; i++) //if we go past 2, we run out of memory
 	{
 		for(char ch : all)
 			expand(data[ch]);
 		for(char ch : all)
-			data[ch]->replace();
-		data['T']->mundane.print();
+			data[ch].replace();
+		data['T'].mundane.print();
 	}
 
 	//cout << "PART1 answer = " << answer1 << endl;
-
-	cleanup();
 }
 
 void part2()
